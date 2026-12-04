@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast fashion Taboo</title>
+<style>
+:root{--bg:#F2F3F5;--ink:#111827;--muted:#4B5563;--accent:#2563EB;--accentd:#1E40AF;--red:#B91C1C;--green:#16A34A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Inter","Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4;min-height:100vh;display:flex;flex-direction:column}
+header{background:#fff;border-left:10px solid var(--accent);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:22px;color:var(--accentd)}
+.stats{font-weight:700;color:var(--muted)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.08);width:100%;max-width:460px;padding:28px 28px 22px;text-align:center}
+.term{font-size:40px;font-weight:800;padding-bottom:12px;border-bottom:3px solid var(--ink);margin-bottom:16px;word-break:break-word}
+.lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.tb{font-size:22px;line-height:1.5;margin-bottom:18px}
+.mean{background:#F3F4F6;border-radius:10px;padding:10px 12px;text-align:left;font-size:15px}
+.mean .lab{color:var(--muted)}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;background:var(--accent);color:#fff;cursor:pointer;min-width:130px}
+button.ok{background:var(--green)}button.sec{background:#E5E7EB;color:var(--ink)}
+.info{font-size:18px;margin:0 0 14px}
+.pb{text-align:left;background:#F3F4F6;border-radius:10px;padding:10px 14px;font-size:15px}
+.pb b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.hide{display:none}
+</style></head><body>
+<header><h1>Fast fashion Taboo</h1><div class="stats">Guessed: <span id="got">0</span> · Cards left: <span id="left">0</span></div></header>
+<main>
+<div class="card" id="start">
+<p class="info"><b>Partner A</b> holds the iPad and explains the word. Don't say the word or the words under <i>Don't say</i>. <b>Partner B</b> must not see the screen and guesses.</p>
+<div class="btns"><button onclick="nextCard()">Start</button></div></div>
+<div class="card hide" id="play">
+<div class="term" id="term"></div>
+<div class="lab">Don't say</div><div class="tb" id="tb"></div>
+<div class="mean"><div class="lab">Meaning</div><span id="mean"></span></div>
+<div class="btns"><button class="ok" onclick="guessed()">Guessed</button><button class="sec" onclick="skip()">Skip</button></div></div>
+<div class="card hide" id="after">
+<p class="info">The word was <b id="was"></b>.<br>Together, make <b>one sentence</b> with the word and a phrase from the box. Write it down if it is good.</p>
+<div class="pb"><b>Giving your opinion</b>In my view, … because … · Just think of …<b>Contradicting</b>I see your point, but … · That's only true if …<b>Weighing up</b>On the one hand …, on the other hand … · All things considered, I'd say …</div>
+<p class="info" style="margin-top:14px">Now swap roles: pass the iPad to your partner.</p>
+<div class="btns"><button onclick="nextCard()">Next card</button></div></div>
+<div class="card hide" id="end">
+<p class="info"><b>Well done!</b> You guessed <b id="final"></b> words.</p>
+<div class="btns"><button onclick="init()">Play again</button></div></div>
+</main>
+<script>
+const CARDS=[{"t": "price", "x": ["cost", "money", "pay"], "m": "What you have to give at the till to get something."}, {"t": "cheap", "x": ["expensive", "money", "low"], "m": "Costing very little, for example a T-shirt for €4.99."}, {"t": "factory", "x": ["building", "produce", "workers"], "m": "A place where clothes or cars are made by machines and people in large numbers."}, {"t": "worker", "x": ["job", "work", "employee"], "m": "A person who is employed, for example to sew T-shirts all day."}, {"t": "brand", "x": ["name", "company", "logo"], "m": "Nike, H&M or Zara are famous examples of this."}, {"t": "waste", "x": ["rubbish", "throw away", "bin"], "m": "Things nobody needs any more that end up in a landfill."}, {"t": "wage", "x": ["money", "pay", "salary"], "m": "What a worker earns for each hour, day or week."}, {"t": "cotton", "x": ["plant", "white", "T-shirt"], "m": "A soft natural material that grows in fields and is used for jeans and shirts."}, {"t": "trend", "x": ["fashion", "popular", "new"], "m": "Something that many people like and wear at the moment, but soon it is out."}, {"t": "sale", "x": ["cheap", "price", "shop"], "m": "A time when stores reduce what things cost, for example 50 percent off."}, {"t": "label", "x": ["tag", "inside", "information"], "m": "A small piece of fabric in your clothes that shows where they were made and how to wash them."}, {"t": "recycle", "x": ["again", "reuse", "waste"], "m": "To turn old bottles or clothes into something you can use once more."}, {"t": "quality", "x": ["good", "bad", "last"], "m": "How well something is made, for example if a shirt still looks fine after many washes."}, {"t": "customer", "x": ["buy", "shop", "client"], "m": "A person who pays for something in a store."}, {"t": "shop", "x": ["buy", "store", "mall"], "m": "A place in town where you go to get clothes or food."}, {"t": "job", "x": ["work", "money", "employer"], "m": "What you do every day to earn your living, for example in a factory."}, {"t": "jeans", "x": ["trousers", "blue", "denim"], "m": "Strong cotton pants that almost everybody wears, often with five pockets."}, {"t": "sew", "x": ["needle", "thread", "machine"], "m": "To join pieces of fabric together, which is what many workers in Bangladesh do all day."}, {"t": "sell", "x": ["buy", "money", "shop"], "m": "To give something to another person who pays you for it."}, {"t": "poor", "x": ["rich", "money", "little"], "m": "Having hardly enough to live on, like many families in Bangladesh."}, {"t": "rich", "x": ["poor", "money", "millionaire"], "m": "Having so much that you can afford anything you want, like the owners of big brands."}, {"t": "wardrobe", "x": ["cupboard", "clothes", "bedroom"], "m": "The big piece of furniture where you keep your shirts, trousers and dresses."}, {"t": "ship", "x": ["boat", "sea", "transport"], "m": "To send goods to another country, for example in containers from Asia to Europe."}, {"t": "clothes", "x": ["wear", "T-shirt", "fashion"], "m": "Shirts, trousers, jackets and dresses that you put on your body."}];
+let deck=[],cur=null,got=0;
+function show(id){for(const s of ["start","play","after","end"])document.getElementById(s).classList.toggle("hide",s!==id)}
+function upd(){document.getElementById("got").textContent=got;document.getElementById("left").textContent=deck.length+(cur?1:0)}
+function init(){deck=CARDS.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}cur=null;got=0;upd();show("start")}
+function nextCard(){if(!deck.length){cur=null;upd();document.getElementById("final").textContent=got;show("end");return}
+cur=deck.shift();document.getElementById("term").textContent=cur.t;document.getElementById("tb").innerHTML=cur.x.map(w=>"<div>"+w+"</div>").join("");document.getElementById("mean").textContent=cur.m;upd();show("play")}
+function guessed(){got++;document.getElementById("was").textContent=cur.t;cur=null;upd();show("after")}
+function skip(){deck.push(cur);cur=null;nextCard()}
+init();
+</script></body></html>
